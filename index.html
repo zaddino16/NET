@@ -1,0 +1,361 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Donut Base Builder HQ</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#10140f;color:#f5f5ed;font-family:Arial,sans-serif}
+header{background:#191f17;padding:18px 5%;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;border-bottom:1px solid #394332}
+.logo{font-size:21px;font-weight:bold;color:#ffbd45}
+nav{display:flex;gap:7px;flex-wrap:wrap}
+button{border:0;border-radius:9px;padding:11px 15px;background:#ffbd45;color:#17130a;font-weight:bold;cursor:pointer}
+nav button,.secondary{background:#293329;color:white}
+nav button:hover,.secondary:hover{background:#43513c}
+main{max-width:1150px;margin:auto;padding:25px 18px}
+.page{display:none}.page.active{display:block}
+.hero{padding:55px 30px;border-radius:22px;background:linear-gradient(120deg,#1d3020,#263d25);border:1px solid #536044}
+.hero h1{font-size:clamp(35px,6vw,65px);margin:10px 0}
+.hero p{color:#d1ddc9;max-width:650px;line-height:1.6}
+h2{font-size:29px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px}
+.card,.panel{background:#1b211a;border:1px solid #394332;border-radius:15px;overflow:hidden;padding:16px}
+.card img{width:100%;height:160px;object-fit:cover;border-radius:10px}
+.card h3{margin-bottom:5px}
+.price{color:#ffbd45;font-size:20px;font-weight:bold}
+.muted{color:#aab5a3}
+input,select,textarea{width:100%;padding:12px;margin:6px 0 14px;background:#10150f;border:1px solid #414b3c;color:white;border-radius:9px}
+label{color:#c6d0be;font-size:13px;font-weight:bold}
+.section{margin:30px 0}
+.notice{background:#332d19;padding:13px;border-radius:10px;color:#f4df9b;margin:15px 0}
+footer{text-align:center;padding:30px;color:#9eaa98;border-top:1px solid #303a2d}
+a{color:#ffbd45}
+.cookie{display:none;position:fixed;bottom:15px;left:15px;right:15px;max-width:650px;margin:auto;background:#20291e;border:1px solid #647454;border-radius:15px;padding:18px;z-index:5;box-shadow:0 10px 40px #000}
+.cookie.show{display:block}
+.cookie button{margin:4px}
+.request{padding:14px;background:#111710;border:1px solid #394332;border-radius:10px;margin:10px 0}
+@media(max-width:600px){header{gap:15px}nav{width:100%}nav button{font-size:12px;padding:9px}main{padding:15px}}
+</style>
+</head>
+<body>
+
+<header>
+<div class="logo">🍩 DONUT BASE BUILDER HQ</div>
+<nav>
+<button onclick="showPage('home')">Home</button>
+<button onclick="showPage('bases')">Bases</button>
+<button onclick="showPage('custom')">Custom Order</button>
+<button onclick="showPage('updates')">Updates</button>
+<button onclick="showPage('rules')">Rules</button>
+<button onclick="showPage('admin')">Admin</button>
+</nav>
+</header>
+
+<main>
+
+<section id="home" class="page active">
+<div class="hero">
+<p>WELCOME TO THE HQ</p>
+<h1>Build Your Dream Base.</h1>
+<p>Discover over 1,000 Minecraft base concepts. Browse designs, check estimated prices, explore materials and request your own custom base.</p>
+<button onclick="showPage('bases')">Explore Bases</button>
+<button class="secondary" onclick="showPage('custom')">Custom Order</button>
+<p><a href="https://discord.gg/agdPAFXsP" target="_blank" rel="noopener">Join our Discord →</a></p>
+</div>
+<div class="section">
+<h2>Why choose us?</h2>
+<div class="grid">
+<div class="panel"><h3>1,008+ Designs</h3><p class="muted">Many styles and sizes to explore.</p></div>
+<div class="panel"><h3>Custom Builds</h3><p class="muted">Tell us your idea and budget.</p></div>
+<div class="panel"><h3>Material Planning</h3><p class="muted">See estimated materials for each design.</p></div>
+</div>
+</div>
+</section>
+
+<section id="bases" class="page">
+<h2>Base Catalogue</h2>
+<p class="muted">Search through 1,008 generated base concepts.</p>
+<input id="search" placeholder="Search bases..." oninput="renderBases()">
+<select id="filter" onchange="renderBases()">
+<option value="">All categories</option>
+<option>Underground</option>
+<option>Modern</option>
+<option>Medieval</option>
+<option>Mountain</option>
+<option>Ocean</option>
+<option>Fantasy</option>
+<option>Industrial</option>
+<option>Treehouse</option>
+<option>Sky Island</option>
+<option>Desert</option>
+<option>Snow</option>
+<option>Nether</option>
+</select>
+<div id="baseGrid" class="grid"></div>
+<button id="more" onclick="loadMore()">Load More</button>
+</section>
+
+<section id="custom" class="page">
+<h2>Request a Custom Base</h2>
+<div class="panel">
+<form id="customForm">
+<label>Minecraft username</label>
+<input name="username" required maxlength="32">
+<label>Discord username (optional)</label>
+<input name="discord" maxlength="60">
+<label>Your budget</label>
+<input name="budget" placeholder="Example: 5M" required>
+<label>Base size</label>
+<select name="size">
+<option>Small</option><option>Medium</option><option>Large</option><option>Mega</option>
+</select>
+<label>Materials</label>
+<select name="materials">
+<option>Builder supplies materials</option>
+<option>I provide all materials</option>
+<option>I provide some materials</option>
+<option>Help me decide</option>
+</select>
+<label>Describe your base</label>
+<textarea name="description" rows="5" required></textarea>
+<label>Extra blocks you want</label>
+<input name="blocks" placeholder="Deepslate, quartz, spruce...">
+<button type="submit">Submit Request</button>
+</form>
+<p id="formMessage" class="muted"></p>
+</div>
+<div class="notice">Your request is a quotation request, not a confirmed order. A moderator must agree on the final price and materials.</div>
+</section>
+
+<section id="updates" class="page">
+<h2>Latest Updates</h2>
+<div id="updatesList"></div>
+</section>
+
+<section id="rules" class="page">
+<h2>Rules & Privacy Policy</h2>
+<div class="panel">
+<h3>Community Rules</h3>
+<ul>
+<li>Respect builders, customers and moderators.</li>
+<li>No spam or fake orders.</li>
+<li>Cheating, hacking, exploiting or attempting to compromise the website, Discord or server can result in a permanent community ban.</li>
+<li>Do not share passwords or private account details.</li>
+<li>All prices are estimates until confirmed by a moderator.</li>
+</ul>
+</div>
+<div class="panel">
+<h3>Privacy Policy</h3>
+<p>Custom requests may contain your Minecraft username, optional Discord username, budget and build preferences. Do not submit sensitive personal information.</p>
+<p>This starter website does not include advertising or analytics trackers. Requests are stored only in this browser in this demo version.</p>
+</div>
+<div class="panel">
+<h3>Cookie Policy</h3>
+<p>Essential browser storage remembers your cookie choice. No advertising or analytics cookies are used in this version. You can accept or deny optional cookies.</p>
+<button class="secondary" onclick="showCookie()">Change cookie settings</button>
+</div>
+<div class="panel">
+<h3>Pricing</h3>
+<p>Prices are estimates. K = thousand, M = million, B = billion and T = trillion. Materials and final prices must be confirmed before a build starts.</p>
+</div>
+</section>
+
+<section id="admin" class="page">
+<h2>Administration Panel</h2>
+<div class="panel" id="loginPanel">
+<label>Demo moderator password</label>
+<input id="adminPassword" type="password" placeholder="Demo password">
+<button onclick="adminLogin()">Login</button>
+<p id="loginMessage" class="muted"></p>
+<p class="muted">Preview only. This demo login is not secure and must not be used for a real public admin account.</p>
+</div>
+<div id="dashboard" style="display:none">
+<h3>Customer Requests</h3>
+<div id="requestsList"></div>
+<h3>Publish Update</h3>
+<input id="updateTitle" placeholder="Update title">
+<textarea id="updateBody" placeholder="Write an announcement..."></textarea>
+<button onclick="publishUpdate()">Publish</button>
+<h3>Add a Base</h3>
+<input id="newName" placeholder="Base name">
+<input id="newCategory" placeholder="Category">
+<input id="newCost" type="number" placeholder="Estimated cost">
+<input id="newMaterials" placeholder="Materials">
+<button onclick="addBase()">Add Base</button>
+<button class="secondary" onclick="logout()">Logout</button>
+</div>
+</section>
+
+</main>
+
+<footer>
+<p>Donut Base Builder HQ</p>
+<a href="https://discord.gg/agdPAFXsP" target="_blank" rel="noopener">Join Discord</a>
+<p class="muted">Independent community project. Not affiliated with Mojang or Microsoft.</p>
+</footer>
+
+<div class="cookie" id="cookieBox">
+<h3>🍪 Cookie Preferences</h3>
+<p class="muted">We use essential browser storage to remember your choice. This version does not use advertising or analytics cookies.</p>
+<button onclick="cookieChoice('accepted')">Accept</button>
+<button class="secondary" onclick="cookieChoice('denied')">Deny</button>
+<button class="secondary" onclick="showPage('rules');showCookie(false)">Privacy Policy</button>
+</div>
+
+<script>
+const categories=["Underground","Modern","Medieval","Mountain","Ocean","Fantasy","Industrial","Treehouse","Sky Island","Desert","Snow","Nether"];
+const themes=["Hidden Vault","Royal Retreat","Emerald Hideout","Obsidian Stronghold","Crystal Haven","Ancient Keep","Moonlit Shelter","Grand Citadel","Canyon Refuge","Deep Storage"];
+const blocks=["Deepslate Bricks","Stone Bricks","Spruce Logs","Dark Oak Planks","Glass","Quartz Blocks","Copper Blocks","Prismarine","Blackstone","Moss Blocks"];
+const sizes=["Small","Medium","Large","Mega"];
+const photos=[
+"https://www.gamersdecide.com/sites/default/files/authors/u154983/screenshot_116.jpg",
+"https://cdn.minecraft-schematics.com/pictures/21821/large-picture-21821.jpg?time=1717832252",
+"https://static.planetminecraft.com/files/resource_media/screenshot/1349/2013-12-02_232351_6767461_lrg.jpg",
+"https://img.youtube.com/vi/8OB3oFr1rzM/maxresdefault.jpg"
+];
+let bases=[];
+for(let i=0;i<1008;i++){
+let category=categories[i%categories.length];
+let size=sizes[Math.floor(i/7)%4];
+let theme=themes[Math.floor(i/3)%themes.length];
+let cost=(35000+((i*7919)%9500000))*({Small:1,Medium:3,Large:12,Mega:55}[size]);
+bases.push({
+id:i+1,
+name:theme+" "+category+" #"+(i+1),
+category,size,cost,
+materials:blocks[i%blocks.length]+" x "+(200+i*3%1200)+", "+blocks[(i+3)%blocks.length]+" x "+(100+i*7%800)+", Lanterns x "+(20+i%70),
+photo:photos[i%photos.length]
+});
+}
+let visible=30;
+let requests=JSON.parse(localStorage.getItem("dbhq_requests")||"[]");
+let updates=JSON.parse(localStorage.getItem("dbhq_updates")||JSON.stringify([
+{title:"Welcome to Donut Base Builder HQ",body:"The HQ is open! Browse the catalogue and send us your base ideas."}
+]));
+let extraBases=JSON.parse(localStorage.getItem("dbhq_bases")||"[]");
+
+function money(n){
+if(n>=1e12)return (n/1e12).toFixed(1)+"T";
+if(n>=1e9)return (n/1e9).toFixed(1)+"B";
+if(n>=1e6)return (n/1e6).toFixed(1)+"M";
+if(n>=1e3)return (n/1e3).toFixed(1)+"K";
+return Math.round(n).toString();
+}
+function showPage(id){
+document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));
+document.getElementById(id).classList.add("active");
+window.scrollTo(0,0);
+if(id==="updates")renderUpdates();
+if(id==="admin")renderAdmin();
+}
+function safe(s){
+return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+}
+function renderBases(){
+let q=document.getElementById("search").value.toLowerCase();
+let cat=document.getElementById("filter").value;
+let all=[...extraBases,...bases].filter(b=>
+(!q||(b.name+" "+b.category+" "+b.materials).toLowerCase().includes(q))&&(!cat||b.category===cat)
+);
+let shown=all.slice(0,visible);
+document.getElementById("baseGrid").innerHTML=shown.map(b=>`
+<div class="card">
+<img loading="lazy" src="${safe(b.photo||photos[0])}" alt="Minecraft base concept">
+<h3>${safe(b.name)}</h3>
+<p class="muted">${safe(b.category)} · ${safe(b.size)}</p>
+<p>${safe(b.materials)}</p>
+<div class="price">~${money(Number(b.cost)||0)}</div>
+<button onclick="chooseBase(${Number(b.id)})">Request This Base</button>
+</div>`).join("");
+document.getElementById("more").style.display=visible>=all.length?"none":"block";
+}
+function loadMore(){visible+=30;renderBases()}
+function chooseBase(id){
+let b=[...bases,...extraBases].find(x=>Number(x.id)===id);
+showPage("custom");
+document.querySelector('[name="description"]').value="I want a version of "+b.name+".";
+document.querySelector('[name="size"]').value=b.size;
+}
+document.getElementById("customForm").addEventListener("submit",e=>{
+e.preventDefault();
+let data=Object.fromEntries(new FormData(e.target));
+requests.unshift({...data,status:"New",date:new Date().toLocaleString()});
+localStorage.setItem("dbhq_requests",JSON.stringify(requests));
+document.getElementById("formMessage").textContent="Request saved in this browser. Join Discord to follow up.";
+e.target.reset();
+});
+function adminLogin(){
+if(document.getElementById("adminPassword").value==="DEMO-ONLY-4821"){
+sessionStorage.setItem("dbhq_demo_admin","yes");
+document.getElementById("loginPanel").style.display="none";
+document.getElementById("dashboard").style.display="block";
+renderAdmin();
+}else document.getElementById("loginMessage").textContent="Incorrect demo password.";
+}
+function logout(){
+sessionStorage.removeItem("dbhq_demo_admin");
+document.getElementById("loginPanel").style.display="block";
+document.getElementById("dashboard").style.display="none";
+}
+function renderAdmin(){
+if(sessionStorage.getItem("dbhq_demo_admin")!=="yes")return;
+document.getElementById("loginPanel").style.display="none";
+document.getElementById("dashboard").style.display="block";
+document.getElementById("requestsList").innerHTML=requests.map((r,i)=>`
+<div class="request">
+<b>${safe(r.username)}</b> · ${safe(r.status)}<br>
+Budget: ${safe(r.budget)} · Size: ${safe(r.size)}<br>
+Materials: ${safe(r.materials)}<br>
+<p>${safe(r.description)}</p>
+<button onclick="changeStatus(${i},'In progress')">In progress</button>
+<button onclick="changeStatus(${i},'Completed')">Completed</button>
+<button class="secondary" onclick="changeStatus(${i},'Declined')">Decline</button>
+</div>`).join("")||"<p class='muted'>No requests yet.</p>";
+}
+function changeStatus(i,status){
+requests[i].status=status;
+localStorage.setItem("dbhq_requests",JSON.stringify(requests));
+renderAdmin();
+}
+function publishUpdate(){
+let title=document.getElementById("updateTitle").value.trim();
+let body=document.getElementById("updateBody").value.trim();
+if(!title||!body)return alert("Enter a title and announcement.");
+updates.unshift({title,body});
+localStorage.setItem("dbhq_updates",JSON.stringify(updates));
+document.getElementById("updateTitle").value="";
+document.getElementById("updateBody").value="";
+renderUpdates();
+alert("Update saved in this browser.");
+}
+function renderUpdates(){
+document.getElementById("updatesList").innerHTML=updates.map(u=>`
+<div class="panel"><h3>${safe(u.title)}</h3><p>${safe(u.body)}</p></div>
+`).join("");
+}
+function addBase(){
+let name=document.getElementById("newName").value.trim();
+let category=document.getElementById("newCategory").value.trim();
+let cost=Number(document.getElementById("newCost").value);
+let materials=document.getElementById("newMaterials").value.trim();
+if(!name||!category||!cost||!materials)return alert("Fill in all base fields.");
+extraBases.unshift({id:Date.now(),name,category,size:"Custom",cost,materials,photo:photos[0]});
+localStorage.setItem("dbhq_bases",JSON.stringify(extraBases));
+renderBases();
+alert("Base added.");
+}
+function cookieChoice(choice){
+localStorage.setItem("dbhq_cookie_choice",choice);
+document.getElementById("cookieBox").classList.remove("show");
+}
+function showCookie(show=true){
+document.getElementById("cookieBox").classList.toggle("show",show);
+}
+if(!localStorage.getItem("dbhq_cookie_choice"))showCookie();
+renderBases();
+renderUpdates();
+</script>
+</body>
+</html>
